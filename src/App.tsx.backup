@@ -1,0 +1,108 @@
+import { useEffect, useState } from 'react';
+import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from './auth';
+import { Spinner } from './ui';
+import Login from './pages/Login';
+import Overview from './pages/Overview';
+import Users from './pages/Users';
+import UserDetail from './pages/UserDetail';
+import Games from './pages/Games';
+import Predictions from './pages/Predictions';
+import Points from './pages/Points';
+import Coupons from './pages/Coupons';
+import Reports from './pages/Reports';
+import Notifications from './pages/Notifications';
+import Tickets from './pages/Tickets';
+import Logs from './pages/Logs';
+import Admins from './pages/Admins';
+import Roles from './pages/Roles';
+import Markets from './pages/MarketsPage';
+import { SecuritySettings, GeneralSettings } from './pages/Settings';
+import Profile, { ForcePasswordChange } from './pages/Profile';
+import SystemHealth from './pages/SystemHealth';
+import BankVerification from './pages/BankVerification';
+import Subscriptions from './pages/Subscriptions';
+
+const NAV: { to: string; label: string; icon: string; perm?: string }[] = [
+  { to: '/', label: 'Overview Dashboard', icon: '▦', perm: 'analytics.read' },
+  { to: '/users', label: 'User Management', icon: '☺', perm: 'users.read' },
+  { to: '/games', label: 'Game Management', icon: '♟', perm: 'games.read' },
+  { to: '/markets', label: 'Market Management', icon: '▥', perm: 'markets.read' },
+  { to: '/predictions', label: 'Prediction Management', icon: '◎', perm: 'predictions.read' },
+  { to: '/points', label: 'Virtual Points Management', icon: '◈', perm: 'points.read' },
+  { to: '/coupons', label: 'Coupon Management', icon: '✂', perm: 'coupons.read' },
+  { to: '/subscriptions', label: 'Subscriptions & Payments', icon: '₹' },
+  { to: '/reports', label: 'Reports & Analytics', icon: '▤', perm: 'reports.read' },
+  { to: '/notifications', label: 'Notifications', icon: '✉', perm: 'notifications.write' },
+  { to: '/tickets', label: 'Support Tickets', icon: '☎', perm: 'tickets.read' },
+  { to: '/logs', label: 'Activity Logs', icon: '☰', perm: 'logs.read' },
+  { to: '/admins', label: 'Admin Management', icon: '⚑', perm: 'admins.read' },
+  { to: '/roles', label: 'Roles & Permissions', icon: '⚿', perm: 'admins.read' },
+  { to: '/security', label: 'Security Settings', icon: '⛨', perm: 'settings.read' },
+  { to: '/system-health', label: 'System Health', icon: '♥', perm: 'settings.read' },
+  { to: '/settings', label: 'General Settings', icon: '⚙', perm: 'settings.read' },
+  { to: '/profile', label: 'Profile Settings', icon: '☻' },
+  {
+  to: '/bank-verification',
+  label: 'Bank / UPI Verification',
+  icon: '▣',
+  perm: 'users.read',
+},
+];
+
+export default function App() {
+  const { me, ready, can, live, signOut } = useAuth();
+  const nav = useNavigate(); const loc = useLocation();
+  const [collapsed, setCollapsed] = useState(localStorage.getItem('admin.sidebar') === '1');
+  const [open, setOpen] = useState(false); // mobile drawer
+  const [dark, setDark] = useState(() => (document.documentElement.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark');
+  useEffect(() => { document.documentElement.dataset.theme = dark ? 'dark' : 'light'; localStorage.setItem('admin.theme', dark ? 'dark' : 'light'); }, [dark]);
+  useEffect(() => { localStorage.setItem('admin.sidebar', collapsed ? '1' : '0'); }, [collapsed]);
+  useEffect(() => setOpen(false), [loc.pathname]);
+
+  if (!ready) return <div className="center-screen"><Spinner /></div>;
+  if (!me) return <Login />;
+  if (me.mustChangePassword) return <ForcePasswordChange />;
+  const items = NAV.filter((n) => !n.perm || can(n.perm));
+  const landing = items[0]?.to ?? '/profile';
+
+  return <div className={`shell ${collapsed ? 'collapsed' : ''} ${open ? 'drawer-open' : ''}`}>
+    <aside className="sidebar" aria-label="Main navigation">
+      <div className="brand">
+        <span className="logo">R</span>
+      <span className="brand-t">RAJ Darbar Admin</span></div>
+      <nav>{items.map((n) => <NavLink key={n.to} to={n.to} end={n.to === '/'} title={n.label} className={({ isActive }) => (isActive ? 'on' : '')}><i>{n.icon}</i><span>{n.label}</span></NavLink>)}
+        <button className="navbtn" title="Logout" onClick={async () => { await signOut(); nav('/'); }}><i>⏻</i><span>Logout</span></button></nav>
+    </aside>
+    {open && <div className="scrim" onClick={() => setOpen(false)} />}
+    <div className="main">
+      <header className="topbar">
+        <button className="icon-btn" aria-label="Toggle sidebar" onClick={() => (window.innerWidth < 900 ? setOpen(!open) : setCollapsed(!collapsed))}>☰</button>
+        <div className="grow" />
+        <span className={`live ${live ? 'up' : ''}`} title={live ? 'Real-time updates connected' : 'Real-time updates disconnected'}><i />{live ? 'Live' : 'Offline'}</span>
+        <button className="icon-btn" aria-label="Toggle theme" onClick={() => setDark(!dark)}>{dark ? '☀' : '☾'}</button>
+        <div className="who"><b>{me.name}</b><small>{me.role.replace('_', ' ')}</small></div>
+      </header>
+      <main className="content">
+        <Routes>
+          <Route path="/" element={can('analytics.read') ? <Overview /> : <Navigate to={landing} replace />} />
+          <Route
+  path="/bank-verification"
+  element={<BankVerification />}
+/>
+          <Route path="/users" element={<Users />} /><Route path="/users/:id" element={<UserDetail />} />
+          <Route path="/games" element={<Games />} /><Route path="/predictions" element={<Predictions />} />
+          <Route path="/markets" element={can('markets.read') ? <Markets /> : <Navigate to={landing} replace />} />
+          <Route path="/points" element={<Points />} /><Route path="/coupons" element={<Coupons />} />
+          <Route path="/subscriptions" element={<Subscriptions />} />
+          <Route path="/reports" element={<Reports />} /><Route path="/notifications" element={<Notifications />} />
+          <Route path="/tickets" element={<Tickets />} /><Route path="/logs" element={<Logs />} />
+          <Route path="/admins" element={<Admins />} /><Route path="/roles" element={<Roles />} />
+          <Route path="/security" element={<SecuritySettings />} />
+          <Route path="/system-health" element={can('settings.read') ? <SystemHealth /> : <Navigate to={landing} replace />} /><Route path="/settings" element={<GeneralSettings />} />
+          <Route path="/profile" element={<Profile />} /><Route path="*" element={<Navigate to={landing} replace />} />
+        </Routes>
+      </main>
+    </div>
+  </div>;
+}
