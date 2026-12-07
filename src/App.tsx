@@ -5,7 +5,6 @@ import { API_ROOT } from './api';
 import { Spinner, useApi } from './ui';
 import { ThemeMenu, useTheme } from './theme';
 import './layout.css';
-
 import type { LucideIcon } from 'lucide-react';
 import {
   LayoutDashboard, UsersRound, Gamepad2, ChartCandlestick, Target, Gavel, Coins, TicketPercent, CreditCard, ChartPie, Bell,
@@ -37,6 +36,7 @@ const ForcePasswordChange = lazy(() => import('./pages/Profile').then((m) => ({ 
 const SystemHealth = lazy(() => import('./pages/SystemHealth'));
 const BankVerification = lazy(() => import('./pages/BankVerification'));
 const Subscriptions = lazy(() => import('./pages/Subscriptions'));
+const Referrals = lazy(() => import('./pages/Referrals'));
 const Push = lazy(() => import('./pages/Push'));
 const FundsPage = lazy(() => import('./pages/Wallet').then((m) => ({ default: m.FundsPage })));
 const WithdrawalsPage = lazy(() => import('./pages/Wallet').then((m) => ({ default: m.WithdrawalsPage })));
@@ -60,6 +60,7 @@ const NAV: NavItem[] = [
   { to: '/funds', label: 'Funds Added', icon: Wallet, tone: 'green', group: 'Money', perm: 'funds.read' },
   { to: '/withdrawals', label: 'Withdrawals', icon: ArrowUpFromLine, tone: 'red', group: 'Money', perm: 'withdrawals.read' },
   { to: '/subscriptions', label: 'Subscriptions & Payments', icon: CreditCard, tone: 'blue', group: 'Money' },
+  { to: '/referrals', label: 'Referral & Agents', icon: UsersRound, tone: 'violet', group: 'Money', perm: 'users.read' },
   { to: '/bank-verification', label: 'Bank / UPI Verification', icon: Landmark, tone: 'slate', group: 'Money', perm: 'users.read' },
 
   { to: '/notifications', label: 'Notifications', icon: Bell, tone: 'violet', group: 'Engagement', perm: 'notifications.write' },
@@ -204,6 +205,10 @@ export default function App() {
           <Route path="/funds" element={can('funds.read') ? <FundsPage /> : <Navigate to={landing} replace />} />
           <Route path="/withdrawals" element={can('withdrawals.read') ? <WithdrawalsPage /> : <Navigate to={landing} replace />} />
           <Route path="/subscriptions" element={<Subscriptions />} />
+          <Route
+  path="/referrals"
+  element={can('users.read') ? <Referrals /> : <Navigate to={landing} replace />}
+/>
           <Route path="/push" element={can('notifications.write') ? <Push /> : <Navigate to={landing} replace />} />
           <Route path="/reports" element={<Reports />} /><Route path="/notifications" element={<Notifications />} />
           <Route path="/tickets" element={<Tickets />} /><Route path="/logs" element={<Logs />} />

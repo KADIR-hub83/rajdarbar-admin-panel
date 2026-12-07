@@ -346,3 +346,77 @@ pre.json{background:var(--surface2);padding:10px;border-radius:8px;overflow:auto
 .tp-seg{display:flex;width:100%}.tp-seg button{flex:1;display:inline-flex;gap:5px;justify-content:center;align-items:center}
 .swatches{display:flex;gap:9px;flex-wrap:wrap}.swatches button{width:28px;height:28px;border-radius:50%;border:2px solid var(--surface);cursor:pointer;box-shadow:0 0 0 1px var(--border);padding:0}.swatches button.on{box-shadow:0 0 0 2px var(--text)}
 @media(prefers-reduced-motion:reduce){.ov-tile,.ov-hero-card,.ov-hour{transition:none}.ov-live i,.ov-skel{animation:none}}
+
+
+
+.rd-card {
+  background: var(--card, #fff);
+  color: var(--text, #111827);
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.rd-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 0;
+  margin-bottom: 20px;
+}
+
+.rd-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.rd-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.rd-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border, #d1d5db);
+  background: var(--background, #fff);
+  color: inherit;
+}
+
+.rd-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 10px;
+}
+
+.rd-card table th,
+.rd-card table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--border, #e5e7eb);
+  white-space: nowrap;
+}
+
+.rd-card button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border, #d1d5db);
+  cursor: pointer;
+}
+
+.rd-card button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

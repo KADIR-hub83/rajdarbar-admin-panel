@@ -93,6 +93,18 @@ export const api = {
   },
 };
 
+export const referralAdminApi = {
+  settings: () => api.get('/referrals/settings'),
+
+  updateSettings: (body: Record<string, unknown>) =>
+    api.patch('/referrals/settings', body),
+
+  events: (params?: Params) =>
+    api.get('/referrals/events', params),
+
+  agents: () => api.get('/referrals/agents'),
+};
+
 export async function login(email: string, password: string) {
   const r = await request('POST', '/auth/login', {
     body: {
@@ -137,3 +149,6 @@ export function connectLive(onEvent: (events: string[]) => void, onState: (up: b
   open();
   return () => { stopped = true; clearTimeout(timer); ws?.close(); };
 }
+
+
+
