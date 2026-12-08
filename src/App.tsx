@@ -134,11 +134,24 @@ export default function App() {
 
   return <div className={`shell ${collapsed ? 'collapsed' : ''} ${open ? 'drawer-open' : ''}`}>
     <aside className="sidebar sb" aria-label="Main navigation">
-      <div className="sb-brand">
-        <span className="sb-logo"><img src="/src/mainlogo.png" alt="RajDarbar Logo" /></span>
-        <span className="brand-t sb-brand-t"><b>RAJ Darbar</b><small>Admin Console</small></span>
-        <button className="sb-x" aria-label="Close menu" onClick={() => setOpen(false)}><X size={18} /></button>
-      </div>
+ <div className="sb-brand">
+  <span className="sb-logo">
+    <img src="/mainlogo.png" alt="RajDarbar Logo" />
+  </span>
+
+  <span className="brand-t sb-brand-t">
+    <b>RAJ Darbar</b>
+    <small>Admin Console</small>
+  </span>
+
+  <button
+    className="sb-x"
+    aria-label="Close menu"
+    onClick={() => setOpen(false)}
+  >
+    <X size={18} />
+  </button>
+</div>
 
       <label className="sb-search">
         <Search size={15} />
